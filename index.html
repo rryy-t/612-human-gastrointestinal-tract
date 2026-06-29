@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>혈액 순환 마스터 게임</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>🩸 혈액 순환 마스터 챌린지</h1>
+    
+    <div class="main-guide" id="game-guide">
+        원하는 게임 타입을 선택하여 혈액의 순환 경로를 완벽히 마스터해봅시다!
+    </div>
+
+    <div class="menu-container" id="menu-screen">
+        <button class="menu-btn btn-a" onclick="selectGameMode('A')">A타입 시작하기</button>
+        <div class="menu-desc">명칭-설명 짝짓기 (기록: 시도 횟수)</div>
+        
+        <button class="menu-btn btn-b" onclick="selectGameMode('B')">B타입 시작하기</button>
+        <div class="menu-desc">순환 경로 순서 맞추기 (기록: 경과 시간)</div>
+    </div>
+
+    <div class="nav-container" id="nav-area" style="display: none;">
+        <button class="nav-btn" onclick="resetCurrentGame()">다시하기</button>
+        <button class="nav-btn accent" onclick="showMainMenu()">메인 화면으로 가기</button>
+    </div>
+
+    <div class="status-container" id="status-area" style="display: none;">
+        <div id="mode-display">타입: -</div>
+        <div id="stat-display">기록: -</div>
+    </div>
+    
+    <div id="start-node-area-b" style="display: none;"></div>
+
+    <div class="grid" id="card-grid" style="display: none;"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
