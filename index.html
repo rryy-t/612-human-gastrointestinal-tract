@@ -4,7 +4,164 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>혈액 순환 마스터 게임</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.15s ease;
+        }
+        h1 { color: #2c3e50; margin-bottom: 10px; }
+        
+        /* 상단 가이드 스타일 */
+        .main-guide {
+            background-color: #e8f4f8;
+            border-left: 5px solid #3498db;
+            padding: 15px;
+            border-radius: 4px;
+            max-width: 800px;
+            width: 100%;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #34495e;
+            box-sizing: border-box;
+        }
+
+        /* 메인 메뉴 스타일 */
+        .menu-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .menu-btn {
+            width: 100%;
+            padding: 18px;
+            margin: 10px 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .menu-btn:active { transform: scale(0.98); }
+        .btn-a { background-color: #3498db; }
+        .btn-b { background-color: #e74c3c; }
+        .menu-desc { font-size: 14px; color: #7f8c8d; margin-bottom: 15px; text-align: center; }
+
+        /* 인게임 내비게이션 */
+        .nav-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+            justify-content: flex-end;
+        }
+        .nav-btn {
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #7f8c8d;
+            color: white;
+        }
+        .nav-btn.accent { background-color: #2c3e50; }
+
+        /* 상태 창 */
+        .status-container {
+            background-color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #34495e;
+            display: flex;
+            gap: 25px;
+        }
+
+        /* 그리드 시스템 */
+        .grid {
+            display: grid;
+            gap: 12px;
+            max-width: 800px;
+            width: 100%;
+        }
+        .grid-a { grid-template-columns: repeat(4, 1fr); }
+        .grid-b { grid-template-columns: repeat(3, 1fr); }
+
+        /* 카드 공통 스타일 */
+        .card {
+            background-color: #34495e;
+            color: transparent;
+            height: 100px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.1s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+        .card.flipped {
+            background-color: #ffffff;
+            color: #2c3e50;
+            border: 2px solid #3498db;
+        }
+        .card.matched {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+        }
+        .card.wrong { background-color: #e74c3c; color: white; }
+
+        /* B타입 전용 시작 버튼(좌심실) */
+        .start-node-b {
+            width: 100%;
+            max-width: 800px;
+            height: 80px;
+            background-color: #e67e22;
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .start-node-b span { font-size: 13px; opacity: 0.9; margin-top: 4px; }
+        .start-node-b.active { background-color: #2ecc71; cursor: default; }
+
+        body.screen-flash-red { background-color: #fbd7d5 !important; }
+    </style>
 </head>
 <body>
 
@@ -36,6 +193,214 @@
 
     <div class="grid" id="card-grid" style="display: none;"></div>
 
-    <script src="script.js"></script>
+    <script>
+        const sequenceOrder = ["좌심실", "대동맥", "온몸의 모세혈관", "대정맥", "우심방", "우심실", "허파동맥", "허파", "허파정맥", "좌심방"];
+        
+        const cardDataA = [
+            { text: "좌심실", match: "A" }, { text: "온몸으로 피를 뿜어내는 강한 펌프", match: "A" },
+            { text: "대동맥", match: "B" }, { text: "좌심실에서 나온 산소가 풍부한 피가 흐르는 큰 혈관", match: "B" },
+            { text: "온몸의 모세혈관", match: "C" }, { text: "온몸의 조직세포에 산소를 주고 이산화탄소를 받는 곳", match: "C" },
+            { text: "대정맥", match: "D" }, { text: "온몸을 돌고 온 피가 심장으로 들어가는 큰 혈관", match: "D" },
+            { text: "우심방", match: "E" }, { text: "온몸을 돌고 온 혈액이 처음 들어오는 심장의 방", match: "E" },
+            { text: "우심실", match: "F" }, { text: "허파로 피를 뿜어내는 심장의 오른쪽 아랫방", match: "F" },
+            { text: "허파동맥", match: "G" }, { text: "우심실에서 허파로 가는, 이산화탄소가 많은 피가 흐르는 혈관", match: "G" },
+            { text: "허파", match: "H" }, { text: "이산화탄소를 버리고 신선한 산소를 대량으로 얻는 곳", match: "H" }
+        ];
+
+        let activeMode = null;
+        let attempts = 0;
+        let timerInterval = null;
+        let timeElapsed = 0;
+        let isTimerRunning = false;
+        let bCurrentIndex = 0;
+        let flippedCards = [];
+        let lockBoard = false;
+        let isBFirstStart = true; // B타입 최초 시작 여부 판별용
+
+        function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+        // 메인 화면 가기
+        function showMainMenu() {
+            clearInterval(timerInterval);
+            document.getElementById('game-guide').innerHTML = "원하는 게임 타입을 선택하여 혈액의 순환 경로를 완벽히 마스터해봅시다!";
+            document.getElementById('menu-screen').style.display = 'flex';
+            document.getElementById('nav-area').style.display = 'none';
+            document.getElementById('status-area').style.display = 'none';
+            document.getElementById('start-node-area-b').style.display = 'none';
+            document.getElementById('card-grid').style.display = 'none';
+            document.body.classList.remove('screen-flash-red');
+        }
+
+        function resetCurrentGame() { 
+            isBFirstStart = true; // 다시하기 누르면 시간까지 리셋
+            selectGameMode(activeMode); 
+        }
+
+        // 게임 타입 설정
+        function selectGameMode(mode) {
+            activeMode = mode;
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            bCurrentIndex = 0;
+            lockBoard = false;
+            flippedCards = [];
+            document.body.classList.remove('screen-flash-red');
+
+            document.getElementById('menu-screen').style.display = 'none';
+            document.getElementById('nav-area').style.display = 'flex';
+            document.getElementById('status-area').style.display = 'flex';
+            
+            const grid = document.getElementById('card-grid');
+            grid.style.display = 'grid';
+            grid.innerHTML = '';
+            
+            document.getElementById('start-node-area-b').style.display = 'none';
+
+            if (mode === 'A') {
+                setupModeA();
+            } else {
+                setupModeB();
+            }
+        }
+
+        // --- A타입 로직 ---
+        function setupModeA() {
+            attempts = 0;
+            document.getElementById('game-guide').innerHTML = `<strong>[A타입 규칙]</strong> 뒤집힌 카드 중 명칭(예: 좌심실)과 그에 맞는 알맞은 설명 카드를 연속으로 선택해 짝을 맞추세요. 시도 횟수가 적을수록 순위가 높아집니다!`;
+            document.getElementById('mode-display').innerText = "타입: A (짝짓기)";
+            document.getElementById('stat-display').innerText = `시도 횟수: 0회`;
+            
+            const grid = document.getElementById('card-grid');
+            grid.className = "grid grid-a";
+
+            let shuffled = shuffle([...cardDataA]);
+            shuffled.forEach(data => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.match = data.match;
+                card.innerText = data.text;
+                card.onclick = () => handleCardClickA(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function handleCardClickA(card) {
+            if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                attempts++;
+                document.getElementById('stat-display').innerText = `시도 횟수: ${attempts}회`;
+                if (flippedCards[0].dataset.match === flippedCards[1].dataset.match) {
+                    flippedCards.forEach(c => c.classList.add('matched'));
+                    flippedCards = [];
+                    if (document.querySelectorAll('.card.matched').length === cardDataA.length) {
+                        alert(`성공! 총 ${attempts}회 만에 맞췄습니다.`);
+                    }
+                } else {
+                    lockBoard = true;
+                    setTimeout(() => {
+                        flippedCards.forEach(c => c.classList.remove('flipped'));
+                        flippedCards = [];
+                        lockBoard = false;
+                    }, 800);
+                }
+            }
+        }
+
+        // --- B타입 로직 ---
+        function setupModeB() {
+            document.getElementById('game-guide').innerHTML = `<strong>[B타입 규칙]</strong> 상단의 '좌심실' 버튼을 누르면 시간이 흐르며 게임이 시작됩니다. 온몸순환과 허파순환의 순서에 맞춰 9개의 카드를 차례대로 클릭하세요. <br>⚠️ <strong>틀려도 시간은 멈추지 않고 계속 흐릅니다!</strong> 즉시 '좌심실'을 다시 누르고 처음부터 재도전하세요!`;
+            document.getElementById('mode-display').innerText = "타입: B (순서 맞추기)";
+            
+            if (isBFirstStart) {
+                timeElapsed = 0;
+                document.getElementById('stat-display').innerText = `경과 시간: 0.0초`;
+            }
+
+            const grid = document.getElementById('card-grid');
+            grid.className = "grid grid-b";
+
+            // 좌심실 스위치 버튼 세팅
+            const startAreaB = document.getElementById('start-node-area-b');
+            startAreaB.style.display = 'block';
+            startAreaB.innerHTML = `<div class="start-node-b" id="start-node-b">좌심실<span>(클릭하여 도전 시작)</span></div>`;
+            document.getElementById('start-node-b').onclick = startBGame;
+
+            // 카드 배치 (기존 카드 상태 초기화)
+            const otherNodes = sequenceOrder.slice(1);
+            let shuffled = shuffle([...otherNodes]);
+            shuffled.forEach(text => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerText = text;
+                card.onclick = () => handleCardClickB(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function startBGame() {
+            if (isTimerRunning) return;
+            
+            bCurrentIndex = 1; 
+            document.getElementById('start-node-b').className = 'start-node-b active';
+            document.getElementById('start-node-b').innerHTML = `좌심실<span>(진행 중...)</span>`;
+            
+            // 타이머가 동작 중이 아닐 때만 새로 타이머 시작 (실패 후 재시도 시에는 타이머가 도는 상태를 유지함)
+            if (isBFirstStart) {
+                isBFirstStart = false;
+                runTimer();
+            }
+            isTimerRunning = true;
+        }
+
+        function runTimer() {
+            timerInterval = setInterval(() => {
+                timeElapsed += 0.1;
+                document.getElementById('stat-display').innerText = `경과 시간: ${timeElapsed.toFixed(1)}초`;
+            }, 100);
+        }
+
+        function handleCardClickB(card) {
+            // 좌심실을 누르지 않았거나, 로직 잠금 상태거나, 맞춘 카드는 클릭 불가
+            if (!isTimerRunning || lockBoard || card.classList.contains('matched')) return;
+
+            card.classList.add('flipped');
+            
+            if (card.innerText === sequenceOrder[bCurrentIndex]) {
+                // 정답 진행
+                card.classList.add('matched');
+                bCurrentIndex++;
+                
+                if (bCurrentIndex === sequenceOrder.length) {
+                    clearInterval(timerInterval); // 최종 성공시에만 타이머 종료
+                    setTimeout(() => alert(`🏆 대성공! 최종 소요 시간: ${timeElapsed.toFixed(1)}초`), 200);
+                }
+            } else {
+                // 실패! -> 시간은 계속 가고 판만 리셋
+                lockBoard = true;
+                card.classList.add('wrong');
+                document.body.classList.add('screen-flash-red');
+
+                setTimeout(() => {
+                    // 카드 뒤집기 상태만 복구
+                    const allCards = document.querySelectorAll('.card');
+                    allCards.forEach(c => c.classList.remove('flipped', 'matched', 'wrong'));
+                    
+                    // 좌심실 스위치 리셋 (클릭 대기 상태로)
+                    const startNode = document.getElementById('start-node-b');
+                    startNode.className = 'start-node-b';
+                    startNode.innerHTML = `좌심실<span>(실패! 다시 클릭하여 재도전)</span>`;
+                    
+                    document.body.classList.remove('screen-flash-red');
+                    
+                    isTimerRunning = false; // 좌심실을 다시 누르기 전까지 카드 클릭 잠금
+                    bCurrentIndex = 0;
+                    lockBoard = false;
+                }, 400);
+            }
+        }
+    </script>
 </body>
 </html>
